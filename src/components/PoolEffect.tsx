@@ -73,7 +73,7 @@ export function PoolEffect({ intense = false }: PoolEffectProps) {
   return (
     <div
       className={`fixed inset-0 pointer-events-none overflow-hidden ${
-        elevated ? 'z-[65]' : 'z-0'
+        elevated ? 'z-[40]' : 'z-0'
       }`}
     >
       <div
@@ -86,7 +86,7 @@ export function PoolEffect({ intense = false }: PoolEffectProps) {
           style={{ background: intenseRadius, filter: 'blur(60px)' }}
           initial={false}
           animate={{ opacity: intense ? 1 : 0 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.8 }}
         />
         <motion.div
           className="absolute rounded-full"
@@ -100,7 +100,7 @@ export function PoolEffect({ intense = false }: PoolEffectProps) {
           }}
           initial={false}
           animate={{ opacity: intense ? 0 : 1, x: '-50%', y: '-50%' }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.8 }}
         />
       </div>
     </div>
