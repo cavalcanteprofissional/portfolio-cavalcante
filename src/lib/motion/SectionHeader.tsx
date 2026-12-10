@@ -30,8 +30,6 @@ export function SectionHeader({
   subtitle,
   align = 'center',
   size = 'md',
-  delay = 0,
-  blur = true,
   spacing = 'mb-16',
   titleClassName = '',
   subtitleClassName = '',
@@ -42,8 +40,6 @@ export function SectionHeader({
   return (
     <Reveal
       as="div"
-      blur={blur}
-      delay={delay}
       className={`${spacing} ${centered ? 'text-center' : 'text-left'}`}
     >
       <h2

@@ -113,7 +113,7 @@ export const translations = {
     },
     consent: {
       header: "> POLÍTICA DE PRIVACIDADE",
-      body: "Valorizamos sua privacidade. Usamos apenas o que é essencial:\n• Estatísticas anônimas de visitas (sem cookies, coletadas por nós, só com sua permissão) para melhorar o site.\n• Preferências como idioma e som, salvas no seu navegador.\n• Nada é vendido, compartilhado ou usado para te rastrear.",
+      body: "Usamos apenas o essencial para melhorar o site.\n• Estatísticas anônimas de visitas (sem cookies), só com sua permissão.\n• Preferências locais no navegador. Nada é vendido ou usado para rastrear.",
       accept: "[ Aceitar ]",
     },
     boot: {
@@ -303,7 +303,7 @@ export const translations = {
     },
     consent: {
       header: "> PRIVACY POLICY",
-      body: "We value your privacy. We only use what is essential:\n• Anonymous visit statistics (cookie-less, collected by us, only with your permission) to improve the site.\n• Preferences like language and sound, saved in your browser.\n• Nothing is sold, shared, or used to track you.",
+      body: "We only use what's essential to improve the site.\n• Anonymous visit stats (cookie-less), only with your permission.\n• Local browser preferences. Nothing is sold or used to track you.",
       accept: "[ Accept ]",
     },
     boot: {
@@ -493,7 +493,7 @@ export const translations = {
     },
     consent: {
       header: "> POLÍTICA DE PRIVACIDAD",
-      body: "Valoramos tu privacidad. Solo usamos lo esencial:\n• Estadísticas anónimas de visitas (sin cookies, recolectadas por nosotros, solo con tu permiso) para mejorar el sitio.\n• Preferencias como idioma y sonido, guardadas en tu navegador.\n• Nada se vende, comparte ni se usa para rastrearte.",
+      body: "Solo usamos lo esencial para mejorar el sitio.\n• Estadísticas anónimas de visitas (sin cookies), solo con tu permiso.\n• Preferencias locales en el navegador. Nada se vende ni se usa para rastrearte.",
       accept: "[ Aceptar ]",
     },
     boot: {

@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.26.2] - 2026-12-10
+
+### 🎬 Abertura simplificada (assinatura + íris)
+
+- ✨ **BootScreen** — boot BIOS/typewriter removido; abertura mostra a assinatura (logo da navbar) + "Lucas Cavalcante" (fonte mono, mesma largura) centralizados em todas as viewports
+- 🎵 **Som** — 1 chime de "moeda" (WebAudio) ao aparecer a assinatura
+- ⏱️ **Duração** — fade-in lento da assinatura; mínimo de 3s (ou espera `ready`, fallback máx. 7s)
+- 🟣 **Reveal** — saída por íris/círculo central abrindo o portfólio (mask radial), com scroll para o topo/hero ao concluir
+- ⚡ **Performance** — removidas animações de entrada do portfólio (`focusReveal`/blur no `main`, overlay extra, slide/stagger de Nav/Hero/Footer/Stats; `Reveal`/`Stagger`/`SectionHeader` estáticos) para reduzir travamento
+- 🖱️ **PoolEffect** — glow do mouse restaurado (modo `intense` durante o boot)
+- 🍪 **Consentimento** — texto de privacidade encurtado (pt/en/es) mantendo animação de digitação; blur só no backdrop da política
+- 📝 **Pendências** — validar visual mobile/tablet/desktop, ajustar timing/volume do chime se necessário e definir bump de versão/commit quando autorizado
+
 ## [1.26.1] - 2026-10-04
 
 ### 🛠️ Deploy do Pages destravado (workflow inválido desde 03/10)

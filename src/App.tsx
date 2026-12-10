@@ -1,5 +1,5 @@
 import { useState, useEffect, lazy, Suspense, useCallback } from 'react';
-import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import { AnimatePresence, MotionConfig } from 'motion/react';
 import { useThemeStore } from './stores/themeStore';
 import { useBootStore } from './stores/bootStore';
 import { useTranslation } from 'react-i18next';
@@ -7,9 +7,6 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { Nav, Hero, Stats, Footer, ScrollToTop, BootScreen, PoolEffect, CookieConsent, ChatBot } from './components';
 import { useConsentStore } from './stores/consentStore';
 import { enableUmami } from './lib/analytics';
-import { focusReveal } from './lib/motion';
-import { BOOT_TIMELINE, EASE } from './lib/motion';
-import { BG_DARK_HSL } from './lib/constants';
 import './i18n';
 
 const Companies = lazy(() => import('./components/Companies').then(m => ({ default: m.Companies })));
@@ -69,6 +66,7 @@ function App() {
 
   const handleBootComplete = useCallback(() => {
     sessionStorage.setItem('booted', 'true');
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     setBooted(true);
   }, [setBooted]);
 
@@ -97,31 +95,16 @@ function App() {
       <MotionConfig reducedMotion="user">
         <AnimatePresence>{!booted && <BootScreen onComplete={handleBootComplete} ready={resourcesReady} />}</AnimatePresence>
 
-        <motion.div
-          className="fixed inset-0 z-[45] pointer-events-none"
-          initial={{ opacity: 1 }}
-          animate={{ opacity: booted ? 0 : 1 }}
-          transition={{ duration: 0.8, ease: EASE, delay: booted ? BOOT_TIMELINE.overlay : 0 }}
-          style={{ backgroundColor: BG_DARK_HSL }}
-          aria-hidden="true"
-        />
-
         <div className="min-h-screen bg-background text-foreground">
           <a href="#main-content" className="skip-to-content">
             {t('acessibilidade.skipToContent')}
           </a>
-          {booted && <Nav />}
+          <Nav />
 
           <PoolEffect intense={!booted} />
 
-          <motion.main
-            id="main-content"
-            className="pb-24"
-            initial="hidden"
-            animate={booted ? 'show' : 'hidden'}
-            variants={focusReveal(BOOT_TIMELINE.mainFocus)}
-          >
-            {booted && <Hero />}
+          <main id="main-content" className="pb-24">
+            <Hero />
             <Stats />
             <Suspense fallback={<SectionFallback />}><Companies /></Suspense>
             <Suspense fallback={<SectionFallback />}><TechStack /></Suspense>
@@ -132,9 +115,9 @@ function App() {
             <Suspense fallback={<SectionFallback />}><Languages /></Suspense>
             <Suspense fallback={<SectionFallback />}><FAQ /></Suspense>
             <Suspense fallback={<SectionFallback />}><Contact /></Suspense>
-          </motion.main>
+          </main>
 
-          {booted && <Footer />}
+          <Footer />
           <ScrollToTop />
           <CookieConsent visible={showConsent} />
           {booted && <ChatBot />}

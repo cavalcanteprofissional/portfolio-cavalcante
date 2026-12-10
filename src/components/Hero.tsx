@@ -1,9 +1,7 @@
 import { useState, lazy, Suspense, type ComponentProps } from 'react';
-import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { Linkedin, Github, FileText, ChevronDown, MessageCircle } from 'lucide-react';
 import { useThemeStore } from '../stores/themeStore';
-import { BOOT_TIMELINE, EASE, STAGGER, scaleIn, slideFrom, staggerChild, staggerContainer } from '../lib/motion';
 import { QuoteModal } from './QuoteModal';
 
 const ProfileLight = lazy(() => import('./ProfileLight').then((m) => ({ default: m.ProfileLight })));
@@ -37,22 +35,15 @@ export function Hero() {
   const [quoteOpen, setQuoteOpen] = useState(false);
 
   const heroButtons = (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.35, duration: 0.6, ease: EASE }}
-      className="grid grid-cols-1 gap-y-6 justify-items-center md:justify-items-start"
-    >
-      <motion.button
+    <div className="grid grid-cols-1 gap-y-6 justify-items-center md:justify-items-start">
+      <button
         type="button"
         onClick={() => setQuoteOpen(true)}
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
         className="w-full max-w-xs md:max-w-md inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full font-medium bg-primary text-primary-foreground text-xs hover:bg-primary/90 transition-all cta-glow"
       >
         <FileText className="w-4 h-4" aria-hidden="true" />
         {t('quote.requestCta')}
-      </motion.button>
+      </button>
       <div className="w-full max-w-xs md:max-w-md flex items-center justify-between gap-2">
         <a
           href={t('contact.linkedin')}
@@ -95,15 +86,12 @@ export function Hero() {
           <span className="hidden md:inline">{t('buttons.resume')}</span>
         </a>
       </div>
-    </motion.div>
+    </div>
   );
 
   return (
-    <motion.section
+    <section
       id="hero"
-      initial="hidden"
-      animate="show"
-      variants={slideFrom('up', 80, BOOT_TIMELINE.hero)}
       className="min-h-screen pt-20 md:pt-24 pb-16 flex items-center relative overflow-hidden"
     >
       <div className="absolute inset-0 bg-gradient-blue-light dark:bg-gradient-blue-dark opacity-50" />
@@ -118,13 +106,8 @@ export function Hero() {
 
       <div className="section-container relative z-10">
         <div className="grid md:grid-cols-2 gap-12 items-center">
-          <motion.div
-            initial="hidden"
-            animate="show"
-            variants={staggerContainer(STAGGER.child, BOOT_TIMELINE.hero + BOOT_TIMELINE.heroChildren)}
-            className="space-y-6 text-center md:text-left"
-          >
-            <motion.div variants={staggerChild()}>
+          <div className="space-y-6 text-center md:text-left">
+            <div>
               <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-medium border border-primary/20">
                 <span className="relative flex h-1.5 w-1.5">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" aria-hidden="true"></span>
@@ -132,9 +115,9 @@ export function Hero() {
                 </span>
                 {t('availability.label')}
               </div>
-            </motion.div>
+            </div>
 
-            <motion.div variants={staggerChild()} className="md:hidden">
+            <div className="md:hidden">
               <div className="relative w-48 h-48 mx-auto">
                 <a
                   href={t('contact.github')}
@@ -167,23 +150,19 @@ export function Hero() {
                   />
                 </div>
               </div>
-            </motion.div>
+            </div>
 
-            <motion.h1
-              variants={staggerChild()}
+            <h1
               className={`text-4xl lg:text-6xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gradient-blue'}`}
             >
               {t('hero.name')}
-            </motion.h1>
+            </h1>
 
-            <motion.button
+            <button
               type="button"
               aria-expanded={bioOpen}
               aria-controls="hero-bio"
               onClick={() => setBioOpen((v) => !v)}
-              variants={staggerChild()}
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.96 }}
               className={`md:hidden inline-flex items-center gap-2 text-xl font-medium transition-colors duration-300 ${
                 bioOpen ? 'text-primary' : 'text-muted-foreground'
               }`}
@@ -193,43 +172,35 @@ export function Hero() {
                 className={`w-4 h-4 shrink-0 transition-transform duration-300 ${bioOpen ? 'rotate-180' : ''}`}
                 aria-hidden="true"
               />
-            </motion.button>
+            </button>
 
-            <motion.div
+            <div
               id="hero-bio"
-              initial={false}
-              animate={{ height: bioOpen ? 'auto' : 0, opacity: bioOpen ? 1 : 0 }}
-              transition={{ duration: 0.35, ease: EASE }}
-              className="md:hidden overflow-hidden"
+              className={`md:hidden overflow-hidden transition-all duration-300 ${bioOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}
             >
               <p className="text-muted-foreground text-base leading-relaxed mt-3 text-center">
                 {t('hero.description')}
               </p>
-            </motion.div>
+            </div>
 
             <div className="md:hidden mt-4">
               {heroButtons}
             </div>
 
-            <motion.p variants={staggerChild()} className="hidden md:block text-lg text-muted-foreground font-medium md:whitespace-nowrap">
+            <p className="hidden md:block text-lg text-muted-foreground font-medium md:whitespace-nowrap">
               {t('hero.title')}
-            </motion.p>
+            </p>
 
-            <motion.p variants={staggerChild()} className="hidden md:block text-muted-foreground text-lg max-w-2xl text-left">
+            <p className="hidden md:block text-muted-foreground text-lg max-w-2xl text-left">
               {t('hero.description')}
-            </motion.p>
+            </p>
 
             <div className="hidden md:block">
               {heroButtons}
             </div>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial="hidden"
-            animate="show"
-            variants={scaleIn(0.25)}
-            className="relative hidden md:block"
-          >
+          <div className="relative hidden md:block">
             <div className="relative w-64 h-64 md:w-[22rem] md:h-[22rem] mx-auto">
               <a
                 href={t('contact.github')}
@@ -261,11 +232,11 @@ export function Hero() {
                 />
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
 
       <QuoteModal open={quoteOpen} onClose={() => setQuoteOpen(false)} />
-    </motion.section>
+    </section>
   );
 }

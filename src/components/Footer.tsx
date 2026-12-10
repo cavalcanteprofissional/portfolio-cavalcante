@@ -1,8 +1,6 @@
 import { BookOpen, Github, Linkedin, Mail, Phone } from 'lucide-react';
-import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { useConsentStore } from '../stores/consentStore';
-import { BOOT_TIMELINE, STAGGER, slideFrom, staggerChild, staggerContainer } from '../lib/motion';
 
 export function Footer() {
   const { t } = useTranslation();
@@ -36,42 +34,26 @@ export function Footer() {
     },
   ];
   return (
-    <motion.footer
-      initial="hidden"
-      animate="show"
-      variants={slideFrom('up', 60, BOOT_TIMELINE.footer)}
-      className="fixed bottom-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-xl border-t border-border/30 py-3"
-    >
+    <footer className="fixed bottom-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-xl border-t border-border/30 py-3">
       <div className="section-container">
-        <motion.div
-          initial="hidden"
-          animate="show"
-          variants={staggerContainer(STAGGER.child, BOOT_TIMELINE.footer)}
-          className="flex items-center justify-center gap-3"
-        >
+        <div className="flex items-center justify-center gap-3">
           {socialLinks.map((link) => {
             const Icon = link.icon;
             return (
-              <motion.a
+              <a
                 key={link.name}
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                variants={staggerChild()}
                 className="p-2.5 rounded-full bg-secondary/30 hover:bg-gradient-blue hover:text-white transition-all group shadow-sm hover:shadow-soft"
                 title={link.name}
               >
                 <Icon className="w-5 h-5" aria-hidden="true" />
-              </motion.a>
+              </a>
             );
           })}
-        </motion.div>
-        <motion.div
-          initial="hidden"
-          animate="show"
-          variants={staggerContainer(STAGGER.child, BOOT_TIMELINE.footer)}
-          className="flex items-center justify-center gap-2 mt-2"
-        >
+        </div>
+        <div className="flex items-center justify-center gap-2 mt-2">
           <button
             type="button"
             onClick={requestPolicy}
@@ -85,8 +67,8 @@ export function Footer() {
           <span className="text-[10px] sm:text-[11px] text-white/40">
             © {new Date().getFullYear()} · {t('footer.rights')}
           </span>
-        </motion.div>
+        </div>
       </div>
-    </motion.footer>
+    </footer>
   );
 }

@@ -1,4 +1,3 @@
-import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { Award, Users, Briefcase, Clock } from 'lucide-react';
 import projectsData from '../data/projects.json';
@@ -41,24 +40,12 @@ export function Stats() {
             return (
               <StaggerItem key={stat.key}>
                 <div className="text-center p-6 rounded-2xl bg-card border border-border">
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    whileInView={{ scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.2, type: 'spring' }}
-                    className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary/10 mb-4"
-                  >
+                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary/10 mb-4">
                     <Icon className="w-6 h-6 text-primary" aria-hidden="true" />
-                  </motion.div>
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    whileInView={{ opacity: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.3 }}
-                    className="text-3xl md:text-4xl font-bold text-primary mb-2"
-                  >
+                  </div>
+                  <div className="text-3xl md:text-4xl font-bold text-primary mb-2">
                     {statValues[stat.key]}
-                  </motion.div>
+                  </div>
                   <div className="text-muted-foreground text-sm">
                     {t(`stats.${stat.key}`)}
                   </div>

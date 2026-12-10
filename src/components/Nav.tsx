@@ -2,19 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { Sun, Moon, Menu, X, Globe, ChevronDown, Home, Briefcase, FolderGit2, Wrench, Award, Languages } from 'lucide-react';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import type { Variants } from 'motion/react';
 import { useThemeStore } from '../stores/themeStore';
-import { BOOT_TIMELINE, EASE } from '../lib/motion';
 import i18n from '../i18n';
-
-const navVariants: Variants = {
-  hidden: { opacity: 0, y: '-100%' },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.7, ease: EASE, delay: BOOT_TIMELINE.nav },
-  },
-};
 
 const languages = [
   { code: 'pt', label: 'PT', name: 'Português' },
@@ -109,10 +98,7 @@ export function Nav() {
   const closeMobileMenu = useCallback(() => setIsOpen(false), []);
 
   return (
-    <motion.nav
-      initial="hidden"
-      animate="show"
-      variants={navVariants}
+    <nav
       className="fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-xl border-b border-border/50 shadow-soft"
       role="navigation"
       aria-label={t('acessibilidade.navAria')}
@@ -267,6 +253,6 @@ export function Nav() {
           </>
         )}
       </AnimatePresence>
-    </motion.nav>
+    </nav>
   );
 }

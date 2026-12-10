@@ -1,124 +1,36 @@
 import { useState, useEffect, useRef } from 'react';
-import { motion } from 'motion/react';
-import { Volume2, VolumeX } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { ensureBootAudio, playBootStart, playOkBlip, playPostBeep, playWelcomeChime } from './bootSound';
+import { motion, useReducedMotion } from 'motion/react';
+import { ensureBootAudio, playCoinChime } from './bootSound';
 import { MONO_FONT, BG_DARK_HSL } from '../lib/constants';
-
-type BootLineType = 'header' | 'hw' | 'module' | 'info' | 'footer';
-
-interface BootLine {
-  type: BootLineType | 'gap';
-  text: string;
-  ok?: boolean;
-}
-
-const BOOT_LINES: BootLine[] = [
-  { type: 'header', text: '  MSI MS-7C56 — American Megatrends UEFI v1.K0' },
-  { type: 'header', text: '  BIOS Date: 02/09/2025 — Host: MUITOMALAKOI' },
-  { type: 'gap', text: '' },
-  { type: 'hw', text: '  CPU: AMD Ryzen 5 3600 @ 3.60GHz', ok: true },
-  { type: 'hw', text: '  RAM: 16384MB DDR4', ok: true },
-  { type: 'hw', text: '  GPU: NVIDIA GeForce RTX 4060 8GB', ok: true },
-  { type: 'hw', text: '  NVMe: Storage 1024GB', ok: true },
-  { type: 'gap', text: '' },
-  { type: 'header', text: '  Enumerating expansion modules:' },
-  { type: 'module', text: '    labgas-manager [Flask + Supabase]', ok: true },
-  { type: 'module', text: '    sales-dashboard [Streamlit + Pandas]', ok: true },
-  { type: 'module', text: '    chatbot-oficina [LangChain + FAISS]', ok: true },
-  { type: 'module', text: '    human-recognition [OpenCV + sklearn]', ok: true },
-  { type: 'module', text: '    trajectory-prediction [XGBoost + Folium]', ok: true },
-  { type: 'module', text: '    br-stocks-pipeline [PyTorch + Prophet]', ok: true },
-  { type: 'module', text: '    tweet-sentiment [BERT + NLTK]', ok: true },
-  { type: 'module', text: '    app-reviews-qa [Hugging Face]', ok: true },
-  { type: 'module', text: '    oficina-manager [Next.js + Supabase]', ok: true },
-  { type: 'module', text: '    paraiso-frames [React + TypeScript]', ok: true },
-  { type: 'module', text: '    ceara-alternativo [Next.js + Tailwind]', ok: true },
-  { type: 'module', text: '    sanova-micromedicao [Cohere + Plotly]', ok: true },
-  { type: 'module', text: '    pro-git-bot [LangChain + Ollama]', ok: true },
-  { type: 'module', text: '    jobmatch-ai [FastAPI + XGBoost + Docker]', ok: true },
-  { type: 'module', text: '    cd-price-tracker [Playwright + Next.js]', ok: true },
-  { type: 'module', text: '    linktree-cavalcante [Next.js + Three.js]', ok: true },
-  { type: 'gap', text: '' },
-  { type: 'info', text: '  POST complete — all systems nominal.' },
-  { type: 'footer', text: '  Booting: Lucas Cavalcante Systems v2.7.0' },
-];
-
-const MIN_BOOT_MS = 800;
-const SECTION_PAUSE = 20;
-const LINE_GAP = 3;
-const OK_DELAY = 8;
-const PROMPT_DELAY = 40;
-const TARGET_WIDTH = 48;
-const TICK_MS = 1;
-
-const TYPE_STEP: Record<string, number> = {
-  header: 30,
-  hw: 16,
-  module: 24,
-  info: 24,
-  footer: 24,
-};
-
-const POST_LINE_INDEX = BOOT_LINES.findIndex((line) => line.type === 'info');
-
-const lineDots = (line: BootLine): number =>
-  line.ok ? Math.max(2, TARGET_WIDTH - line.text.length) : 0;
-
-const typedLen = (line: BootLine): number => line.text.length + lineDots(line);
-
-const stepFor = (line: BootLine): number => Math.max(1, TYPE_STEP[line.type] ?? 5);
-
-function readBootMuted(): boolean {
-  try {
-    return localStorage.getItem('boot-muted') === '1';
-  } catch {
-    return false;
-  }
-}
 
 interface BootScreenProps {
   onComplete: () => void;
   ready: boolean;
 }
 
+const MIN_BOOT_MS = 3000;
+const MAX_BOOT_MS = 7000;
+const FADE_IN_MS = 900;
+const REVEAL_MS = 1400;
+const SIGNATURE_SRC = '/portfolio-cavalcante/images/navbar/logo-navbar-darkmode.png';
+
 export function BootScreen({ onComplete, ready }: BootScreenProps) {
-  const { t } = useTranslation();
-  const [typingLine, setTypingLine] = useState(0);
-  const [typingPos, setTypingPos] = useState(0);
-  const [okLines, setOkLines] = useState<number[]>([]);
-  const [showPrompt, setShowPrompt] = useState(false);
-  const [muted, setMuted] = useState(readBootMuted);
-  const mutedRef = useRef(muted);
+  const reduceMotion = useReducedMotion();
+  const [phase, setPhase] = useState<'in' | 'hold' | 'reveal'>('in');
+  const [radius, setRadius] = useState(0);
   const onCompleteRef = useRef(onComplete);
-  const startRef = useRef(0);
-  const bootStartedRef = useRef(false);
-  const okCountRef = useRef(0);
-
-  useEffect(() => {
-    startRef.current = performance.now();
-  }, []);
-
-  useEffect(() => {
-    if (bootStartedRef.current) return;
-    bootStartedRef.current = true;
-    if (!mutedRef.current) {
-      playBootStart();
-    }
-  }, []);
+  const readyRef = useRef(ready);
+  const chimeRef = useRef(false);
+  const startRef = useRef<number>(0);
+  const doneRef = useRef(false);
 
   useEffect(() => {
     onCompleteRef.current = onComplete;
-    mutedRef.current = muted;
-  }, [onComplete, muted]);
+  }, [onComplete]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem('boot-muted', muted ? '1' : '0');
-    } catch {
-      /* localStorage indisponível */
-    }
-  }, [muted]);
+    readyRef.current = ready;
+  }, [ready]);
 
   useEffect(() => {
     const handleGesture = () => ensureBootAudio();
@@ -131,179 +43,112 @@ export function BootScreen({ onComplete, ready }: BootScreenProps) {
   }, []);
 
   useEffect(() => {
-    const line = BOOT_LINES[typingLine];
-    if (!line) return;
-
-    if (line.type === 'gap') {
-      const t = setTimeout(() => setTypingLine((l) => l + 1), SECTION_PAUSE);
-      return () => clearTimeout(t);
+    if (startRef.current === 0) startRef.current = performance.now();
+    if (!chimeRef.current) {
+      chimeRef.current = true;
+      playCoinChime();
     }
-
-    if (typingPos < typedLen(line)) {
-      const step = stepFor(line);
-      const t = setTimeout(
-        () => setTypingPos((p) => Math.min(typedLen(line), p + step)),
-        TICK_MS
-      );
-      return () => clearTimeout(t);
-    }
-
-    if (line.ok && !okLines.includes(typingLine)) {
-      const t = setTimeout(() => {
-        setOkLines((lines) => [...lines, typingLine]);
-        if (!mutedRef.current) {
-          playOkBlip(okCountRef.current);
-          okCountRef.current += 1;
-        }
-      }, OK_DELAY);
-      return () => clearTimeout(t);
-    }
-
-    const t = setTimeout(() => {
-      setTypingLine((l) => l + 1);
-      setTypingPos(0);
-    }, LINE_GAP);
-    return () => clearTimeout(t);
-  }, [typingLine, typingPos, okLines]);
+  }, []);
 
   useEffect(() => {
-    if (typingLine === POST_LINE_INDEX && !mutedRef.current) {
-      playPostBeep();
+    const t = window.setTimeout(() => setPhase((p) => (p === 'in' ? 'hold' : p)), reduceMotion ? 0 : FADE_IN_MS);
+    return () => window.clearTimeout(t);
+  }, [reduceMotion]);
+
+  useEffect(() => {
+    if (phase !== 'hold') return;
+
+    const tryReveal = () => {
+      const elapsed = performance.now() - startRef.current;
+      const minDone = elapsed >= MIN_BOOT_MS;
+      const maxDone = elapsed >= MAX_BOOT_MS;
+      if ((minDone && readyRef.current) || maxDone) {
+        setPhase('reveal');
+        return true;
+      }
+      return false;
+    };
+
+    if (tryReveal()) return;
+    const i = window.setInterval(() => {
+      if (tryReveal()) window.clearInterval(i);
+    }, 100);
+    return () => window.clearInterval(i);
+  }, [phase, ready]);
+
+  useEffect(() => {
+    if (phase !== 'reveal') return;
+
+    if (reduceMotion) {
+      if (doneRef.current) return;
+      doneRef.current = true;
+      onCompleteRef.current();
+      return;
     }
-  }, [typingLine]);
 
-  useEffect(() => {
-    if (typingLine < BOOT_LINES.length) return;
-    const t = setTimeout(() => setShowPrompt(true), PROMPT_DELAY);
-    return () => clearTimeout(t);
-  }, [typingLine]);
+    const maxR = Math.hypot(window.innerWidth, window.innerHeight) / 2 + 40;
+    const from = performance.now();
+    let raf = 0;
 
-  useEffect(() => {
-    if (showPrompt && !mutedRef.current) {
-      playWelcomeChime();
-    }
-  }, [showPrompt]);
-
-  useEffect(() => {
-    if (!showPrompt) return;
-
-    const proceed = () => onCompleteRef.current();
-
-    window.addEventListener('keydown', proceed);
-    window.addEventListener('click', proceed);
-
-    const autoTimer = setInterval(() => {
-      if (ready && performance.now() - startRef.current >= MIN_BOOT_MS) {
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - from) / REVEAL_MS);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setRadius(eased * maxR);
+      if (p < 1) {
+        raf = window.requestAnimationFrame(tick);
+      } else if (!doneRef.current) {
+        doneRef.current = true;
         onCompleteRef.current();
       }
-    }, 100);
-
-    return () => {
-      window.removeEventListener('keydown', proceed);
-      window.removeEventListener('click', proceed);
-      clearInterval(autoTimer);
     };
-  }, [showPrompt, ready]);
+
+    raf = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(raf);
+  }, [phase, reduceMotion]);
+
+  const mask =
+    phase === 'reveal'
+      ? `radial-gradient(circle at 50% 50%, transparent 0px, transparent ${radius}px, ${BG_DARK_HSL} ${radius + 2}px)`
+      : undefined;
 
   return (
-    <motion.div
-      exit={{ opacity: 0, scale: 0.95 }}
-      transition={{ duration: 0.6, ease: 'easeInOut' }}
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
-      style={{
-        backgroundColor: BG_DARK_HSL,
-        fontFamily: MONO_FONT,
-      }}
-    >
-      <div className="absolute inset-0 bg-gradient-blue-dark/40" aria-hidden="true" />
-      <div className="pointer-events-none absolute inset-0 boot-vignette z-[55]" aria-hidden="true" />
-      <div className="pointer-events-none absolute inset-0 z-[60] boot-scanlines" aria-hidden="true" />
+    <div className="fixed inset-0 z-[60]" aria-label="Carregando" role="status">
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundColor: BG_DARK_HSL,
+          ...(mask ? { WebkitMaskImage: mask, maskImage: mask } : {}),
+        }}
+      />
 
-      <button
-        type="button"
-        onClick={() => setMuted((m) => !m)}
-        aria-label={muted ? t('boot.unmute') : t('boot.mute')}
-        aria-pressed={muted}
-        className="absolute top-3 right-3 sm:top-5 sm:right-6 z-[70] p-2.5 rounded-full border border-white/15 bg-white/5 text-white/70 hover:text-white hover:bg-white/10 transition-colors"
+      <motion.div
+        className="absolute inset-0 flex items-center justify-center px-6 text-center pointer-events-none"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: phase === 'reveal' ? 0 : 1 }}
+        transition={{
+          opacity: {
+            duration: phase === 'reveal' ? 0.35 : reduceMotion ? 0.01 : FADE_IN_MS / 1000,
+            ease: 'easeOut',
+          },
+        }}
       >
-        {muted ? (
-          <VolumeX className="w-5 h-5" aria-hidden="true" />
-        ) : (
-          <Volume2 className="w-5 h-5" aria-hidden="true" />
-        )}
-      </button>
-
-      <div className="relative z-10 w-full py-6 sm:py-10 boot-flicker">
-        {BOOT_LINES.map((line, i) => {
-          if (line.type === 'gap') return <div key={i} className="h-2.5 sm:h-3" />;
-
-          const isFullyRevealed = i < typingLine;
-          const isTyping = i === typingLine && typingLine < BOOT_LINES.length;
-          const okShown = !!line.ok && okLines.includes(i);
-          const visible = isFullyRevealed || isTyping;
-
-          return (
-            <p
-              key={i}
-              className={`whitespace-pre leading-relaxed text-white boot-glow-text ${
-                visible ? '' : 'invisible'
-              } text-[11px] sm:text-sm md:text-base lg:text-lg`}
-            >
-              {isTyping ? (
-                <>
-                  {line.text.slice(0, Math.min(typingPos, line.text.length))}
-                  {'.'.repeat(
-                    Math.max(0, Math.min(lineDots(line), typingPos - line.text.length))
-                  )}
-                  <motion.span
-                    animate={{ opacity: [1, 0] }}
-                    transition={{ repeat: Infinity, duration: 0.8, ease: 'linear' }}
-                    className="inline-block w-[0.6em] h-[1.15em] bg-white/90 align-text-bottom ml-px"
-                    aria-hidden="true"
-                  />
-                </>
-              ) : (
-                <>
-                  {line.text}
-                  {lineDots(line) > 0 && '.'.repeat(lineDots(line))}
-                </>
-              )}
-
-              {okShown && (
-                <motion.span
-                  initial={{ opacity: 0, scale: 0.6 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.18 }}
-                  className="boot-ok inline-block font-semibold"
-                >
-                  {' '}[OK]
-                </motion.span>
-              )}
-            </p>
-          );
-        })}
-
-        {showPrompt && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.3 }}
-            className="mt-6 flex items-center gap-1"
+        <div className="w-[26vw] max-w-[150px] min-w-[88px]">
+          <img
+            src={SIGNATURE_SRC}
+            alt="Lucas Cavalcante"
+            width={150}
+            height={150}
+            className="block w-full h-auto select-none"
+            draggable={false}
+          />
+          <p
+            className="mt-4 w-full whitespace-nowrap text-center uppercase text-white/95 text-[9px] sm:text-[11px] md:text-xs tracking-[0.12em]"
+            style={{ fontFamily: MONO_FONT }}
           >
-            <span className="text-white text-sm sm:text-base boot-glow-text">
-              PRESS ANY KEY TO CONTINUE
-            </span>
-            <motion.span
-              animate={{ opacity: [1, 0] }}
-              transition={{ repeat: Infinity, duration: 0.8, ease: 'linear' }}
-              className="text-white text-sm sm:text-base"
-              aria-hidden="true"
-            >
-              _
-            </motion.span>
-          </motion.div>
-        )}
-      </div>
-    </motion.div>
+            Lucas Cavalcante
+          </p>
+        </div>
+      </motion.div>
+    </div>
   );
 }

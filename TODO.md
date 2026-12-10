@@ -22,6 +22,17 @@
 > hold de verificação (~US$1). Projeto pausado até o cartão ter saldo. Usuário retorna com o plano
 > ao fundar o cartão. Onda 1.27 continua da Fase 0 quando desbloqueada.
 
+## 🎬 Onda 1.26.2 — Abertura simplificada (assinatura + íris) (2026-12-10)
+
+- [x] BootScreen simplificado: removido boot BIOS/typewriter; assinatura (logo navbar) + "Lucas Cavalcante" (fonte mono, mesma largura) centralizados em todas as viewports
+- [x] Entrada da assinatura com fade-in lento + 1 chime de "moeda" (WebAudio) ao aparecer; mínimo 3s (ou espera `ready`, máx. 7s)
+- [x] Saída com reveal em íris/círculo central abrindo o portfólio (mask radial); scroll para topo ao concluir
+- [x] Removidas animações de entrada do portfólio (blur/focusReveal no main, overlay separado, slide/stagger Nav/Hero/Footer/Stats) para eliminar travamento; `Reveal/Stagger/SectionHeader` viraram wrappers estáticos
+- [x] PoolEffect (glow que segue o mouse) restaurado, modo `intense` durante o boot
+- [x] Cookie consent: texto de privacidade encurtado (pt/en/es) mantendo animação de digitação; blur só no backdrop da política
+- [ ] Validar visualmente em mobile/tablet/desktop e ajustar timing/volume do chime se necessário
+- [ ] Decidir bump de versão (`package.json`/lock) e commit quando autorizado
+
 ## Fase 0 — Manual (você; ~15 min — não posso executar)
 - [ ] ⏳ Criar conta **oracle.com/cloud/free** (cartão tipo crédito; hold ~US$1; sem R$150) com
        home region **sa-saopaulo-1** (imutável)
