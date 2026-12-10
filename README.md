@@ -31,20 +31,22 @@ Meu portfólio pessoal — projetos, experimentos e um pouco do que sei fazer co
 
 | Feature | Descrição |
 |---------|-----------|
-| **BootScreen BIOS** | Tela cheia com efeito CRT (scanlines, vignette, flicker, glow), digitação rápida com `[OK]` animado, beep de POST + chime de boas-vindas |
+| **Abertura assinatura + íris** | Entrada limpa com a assinatura da marca + nome centralizados, chime suave e saída por **íris radial** abrindo o portfólio (mín. 3s, respeita `prefers-reduced-motion`) |
 | **ProfileLight 3D** | Foto de perfil com iluminação relight em tempo real via WebGPU — luz neon azul/ciano/roxo que segue o mouse ou orbita automaticamente |
-| **CookieConsent** | Modal estilo BIOS com duas etapas (consent + política de privacidade), typing animation, click-outside para fechar |
-| **Revelação em foco** | Transição coordenada ao fim do boot: fundo fade + blur, glow assenta, Nav desliza, Hero sobe com escala |
+| **CookieConsent** | Modal estilo BIOS com duas etapas (consent + política de privacidade), typing animation e click-outside para fechar |
+| **Certificações** | 10 certificados com **instituição**, **carga horária** e link para o PDF (ex.: IA pela UFC, Banco de Dados, Engenharia de Software) |
 | **Dark/Light mode** | Detecção automática do sistema + toggle manual |
 | **3 idiomas** | Português, English, Español (i18next) |
 | **Nav com scroll ativo** | Destaca a seção atual durante a navegação |
-| **Cards de projeto** | Demo, código e status (🟢 concluído / 🟡 em andamento) com badges de progresso |
-| **TechStack real** | Baseado nos projetos do GitHub, agrupado em 6 categorias |
+| **Projetos curados** | 20 projetos com **destaques** (`featured` + `order`), demo, código e status (🟢 concluído / 🟡 em andamento) |
+| **TechStack real** | Baseado nos projetos do GitHub, agrupado em 6 categorias (linguagens, IA, dados, frontend, backend, DevOps) |
 | **Currículo automático** | Pipeline Python gera PDFs em PT/EN/ES via mBART-large-50 + Playwright |
 | **Chatbot IA (RAG)** | Widget estilo WhatsApp respondendo do currículo via pgvector + Groq (veja [Chatbot IA (RAG)](#chatbot-ia-rag)) |
+| **Painel admin** | Página própria em `/admin` para orçamentos e analytics (com export CSV) |
+| **Analytics self-host** | Umami (MIT) no GCP Cloud Run + Postgres do Supabase, consent-gated |
 | **FAQ estruturada** | Dados JSON-LD para rich results no Google |
 | **Acessibilidade** | Skip-to-content, reduced-motion, aria-labels |
-| **Performance** | Lazy loading, code splitting, WebP otimizado |
+| **Performance** | Lazy loading, code splitting, WebP otimizado e animações de entrada removidas para evitar travamentos |
 | **QR Code** | Acesso mobile rápido |
 
 ## Stack
@@ -58,15 +60,18 @@ Meu portfólio pessoal — projetos, experimentos e um pouco do que sei fazer co
 | **Estado** | Zustand |
 | **i18n** | i18next + react-i18next |
 | **Ícones** | Lucide React + React Icons |
+| **Chat** | react-markdown (respostas formatadas) |
 | **Backend** | Cloudflare Worker (TypeScript) + Supabase (Postgres + Auth) |
 | **IA (RAG)** | Cloudflare Workers AI (`@cf/baai/bge-m3`) · Supabase pgvector (HNSW) · Groq (`groq/compound-mini`) |
 | **Email/PDF** | Brevo + pdf-lib |
-| **Analytics** | Umami (consent-gated) |
+| **Analytics** | Umami self-host (Cloud Run) — consent-gated |
 | **Currículo** | Python + mBART-large-50 + Jinja2 + Playwright |
 | **Teste** | Playwright (E2E) |
-| **Deploy** | GitHub Actions + GitHub Pages (site) · Wrangler (Worker) |
+| **Deploy** | GitHub Actions + GitHub Pages (site) · Wrangler (Worker) · Cloud Run (Umami) |
 
 ## Rodar local
+
+> Requer Node.js **>= 20.19** (veja `engines` no `package.json`).
 
 ```bash
 npm install        # instalar dependências
@@ -126,6 +131,8 @@ npx wrangler dev        # teste local
 npx wrangler deploy     # deploy
 ```
 
+Dica: `npm run worker:env` regenera o `worker/.dev.vars` a partir do `.env.local` da raiz, e `npm run worker:dev` já sobe o Wrangler em modo remoto.
+
 ### Umami (analytics self-host no GCP Cloud Run)
 
 O analytics sai do **Umami Cloud (API paga)** e vira **self-host gratuito (MIT)** — a image
@@ -135,8 +142,8 @@ O analytics sai do **Umami Cloud (API paga)** e vira **self-host gratuito (MIT)*
 gerada **no painel do próprio instance** (`Settings → API Keys`) depois do primeiro deploy.
 
 - **Front**: `VITE_UMAMI_SRC` aponta pro seu Cloud Run (`https://<servico>-<hash>-<regiao>.run.app/track.js`)
-  e `VITE_UMAMI_WEBSITE_ID` é o website criado no instance. Ambos vão também nas **GitHub
-  Variables** (`vars.*`) porque entram no build do CI (não ficam hardcoded no workflow).
+  e `VITE_UMAMI_WEBSITE_ID` é o website criado no instance. Ambos entram no build do CI via
+  **GitHub Secrets** (`secrets.*` — valores públicos, mas não hardcoded no workflow).
 - **Worker**: var `UMAMI_API_BASE` (`wrangler.toml`) + `UMAMI_WEBSITE_ID` + secret `UMAMI_API_KEY`;
   o proxy `GET /admin/analytics` e o `Admin.tsx` (CSV incluso) continuam iguais.
 - **CI/GCP**: GitHub Secrets `GCP_SA_KEY` (service account JSON), `GCP_PROJECT`, `GCP_REGION`,
@@ -261,25 +268,26 @@ Requer `SERVICE_ROLE_KEY`, `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_API_TOKEN` no `
 ```
 portfolio/
 ├── src/
-│   ├── components/     # BootScreen, ProfileLight, CookieConsent, Hero, QuoteModal…
+│   ├── components/     # BootScreen, ProfileLight, CookieConsent, Certifications, Hero, QuoteModal…
 │   ├── i18n/           # traduções pt/en/es (i18next)
 │   ├── stores/         # Zustand (boot, theme, consent)
 │   ├── lib/typegpu/    # WebGPU renderer, shaders WGSL, ML inference, light control
 │   ├── lib/            # api.ts (worker), pricing.ts, supabase.ts
 │   ├── pages/          # Admin.tsx (página própria — admin.html + /admin)
 │   ├── admin/          # main.tsx do admin (MPA separado do bundle do site)
-│   ├── data/           # projects.json, services.ts (catálogo público)
+│   ├── data/           # projects.json (curadoria: featured/order/status), services.ts
 │   └── index.css       # Tailwind + efeitos CRT/glow/neon
 ├── public/
 │   ├── images/         # thumbnail, og, companies
 │   ├── icons/          # logo-512.png + derivados
 │   ├── cv/             # PDFs versionados
+│   ├── documents/      # certifications/ (PDFs dos certificados)
 │   └── robots.txt · sitemap.xml · site.webmanifest
 ├── branding/           # fonte .ai da marca (só *.ai versionado)
-├── scripts/            # generate-icons.mjs (npm run icons)
+├── scripts/            # generate-icons.mjs · ingest.mjs · sync-worker-env.mjs
 ├── resume/             # pipeline de currículos (Python + mBART)
 ├── supabase/           # LOCAIS (não versionados): schema.sql (DDL) + rls.sql (RLS/grants) + seed.sql
-├── worker/             # Cloudflare Worker (API, PDF, Brevo)
+├── worker/             # Cloudflare Worker (API, PDF, Brevo, RAG)
 └── e2e/                # Playwright E2E tests
 ```
 
