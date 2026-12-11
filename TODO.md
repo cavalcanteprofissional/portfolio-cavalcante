@@ -22,6 +22,15 @@
 > hold de verificação (~US$1). Projeto pausado até o cartão ter saldo. Usuário retorna com o plano
 > ao fundar o cartão. Onda 1.27 continua da Fase 0 quando desbloqueada.
 
+## 🎬 Referência visual — Abertura (Super Mario World / SNES)
+
+> Material de apoio da abertura do portfólio (assinatura + chime + íris), inspirada no intro do
+> Super Mario World (SNES). Fica fora do build — `docs/` não é copiado pelo Vite.
+
+- [x] Vídeo original renomeado e versionado: [`docs/references/super-mario-world-intro-snes.mp4`](docs/references/super-mario-world-intro-snes.mp4)
+- [x] Loop otimizado para o README (GIF 640px · 15 fps · ~17 KB): [`docs/references/super-mario-world-intro-snes.gif`](docs/references/super-mario-world-intro-snes.gif)
+- [x] Tópico no README: [Abertura inspirada no Super Mario World (SNES)](README.md#-abertura-inspirada-no-super-mario-world-snes)
+
 ## ⚡ Onda 1.26.4 — Boot: rapidez e suavidade do reveal (2026-12-11)
 
 > Sintomas: entrada da assinatura demorava e o reveal em íris travava/não emendava com a entrada.

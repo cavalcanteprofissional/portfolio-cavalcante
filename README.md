@@ -25,6 +25,18 @@ Meu portfólio pessoal — projetos, experimentos e um pouco do que sei fazer co
 
 </div>
 
+## 🎬 Abertura inspirada no Super Mario World (SNES)
+
+A abertura do portfólio é uma homenagem ao intro do **Super Mario World** (Super Nintendo): assinatura centralizada, um **chime de moeda** e a **revelação em íris** que abre o site — os mesmos elementos que marcam a transição clássica do jogo.
+
+<div align="center">
+
+![Abertura inspirada no Super Mario World (SNES)](docs/references/super-mario-world-intro-snes.gif)
+
+<sub>Loop do vídeo de referência — [assistir ao MP4](docs/references/super-mario-world-intro-snes.mp4). Trecho original © Nintendo, usado apenas como referência visual.</sub>
+
+</div>
+
 ---
 
 ## Funcionalidades
@@ -299,6 +311,7 @@ portfolio/
 | [LICENSE](LICENSE) | Licença MIT — Copyright (c) 2026 Lucas Cavalcante |
 | [CONTENT.md](CONTENT.md) | Guia de conteúdo para manutenção do site (textos, imagens, dados de projetos e experiências) |
 | [TODO.md](TODO.md) | Roadmap de melhorias planejadas, backlog de features e notas de arquitetura |
+| [docs/references/](docs/references/) | Material de referência visual fora do build — vídeo original (`.mp4`) e loop otimizado (`.gif`) da abertura inspirada no Super Mario World (SNES) |
 
 ---
 
