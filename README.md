@@ -277,7 +277,8 @@ Requer `SERVICE_ROLE_KEY`, `CLOUDFLARE_ACCOUNT_ID` e `CLOUDFLARE_API_TOKEN` no `
 ## Arquitetura
 
 ```
-portfolio/
+portfolio-cavalcante/
+├── index.html · admin.html        # entradas MPA (site + painel admin)
 ├── src/
 │   ├── components/     # BootScreen, ProfileLight, CookieConsent, Certifications, Hero, QuoteModal…
 │   ├── i18n/           # traduções pt/en/es (i18next)
@@ -297,12 +298,33 @@ portfolio/
 │   └── robots.txt · sitemap.xml · site.webmanifest
 ├── docs/
 │   └── references/     # material de referência fora do build (abertura: MP4 + GIF)
-├── branding/           # fonte .ai da marca (só *.ai versionado)
-├── scripts/            # generate-icons.mjs · ingest.mjs · sync-worker-env.mjs
-├── resume/             # pipeline de currículos (Python + mBART)
-├── supabase/           # LOCAIS (não versionados): schema.sql (DDL) + rls.sql (RLS/grants) + seed.sql
-├── worker/             # Cloudflare Worker (API, PDF, Brevo, RAG)
-└── e2e/                # Playwright E2E tests
+├── MANIFEST.md         # manifesto do projeto (identidade, stack, comandos, deploy)
+├── branding/
+│   └── favicon.ai      # fonte da marca (só *.ai versionado)
+├── scripts/
+│   ├── generate-icons.mjs    # logo-512.png → ícones PWA/favicon
+│   ├── ingest.mjs            # ingestão RAG (7 fontes → pgvector)
+│   └── sync-worker-env.mjs   # .env.local → worker/.dev.vars
+├── resume/
+│   ├── curriculo-fonte.md         # fonte editável (front-matter)
+│   ├── translate.py · build.py    # mBART + orquestração
+│   ├── render_pdf.py · template.html
+│   └── cv_br_lucas_cavalcante.pdf # PDF base (também usado no RAG)
+├── worker/
+│   ├── src/
+│   │   ├── index.ts      # rotas: /orcamento · /admin · /chat
+│   │   ├── rag.ts        # embed · retrieve · prompt · Groq
+│   │   ├── email.ts · pdf.ts  # Brevo + pdf-lib
+│   │   └── pricing.ts · supabase.ts · types.ts
+│   └── wrangler.toml     # vars, binding AI, cron anti-pausa
+├── e2e/
+│   ├── portfolio.spec.ts · quality.spec.ts
+│   └── artifacts.spec.ts · consent.ts
+├── supabase/             # LOCAL/não versionado: schema.sql · rls.sql · seed.sql
+├── .github/workflows/deploy.yml  # CI: Pages + Worker + Cloud Run
+├── vite.config.ts · tailwind.config.js · postcss.config.js
+├── eslint.config.js · playwright.config.ts
+└── package.json · tsconfig*.json · requirements.txt · pyproject.toml
 ```
 
 ## Referências
@@ -313,6 +335,7 @@ portfolio/
 | [LICENSE](LICENSE) | Licença MIT — Copyright (c) 2026 Lucas Cavalcante |
 | [CONTENT.md](CONTENT.md) | Guia de conteúdo para manutenção do site (textos, imagens, dados de projetos e experiências) |
 | [TODO.md](TODO.md) | Roadmap de melhorias planejadas, backlog de features e notas de arquitetura |
+| [MANIFEST.md](MANIFEST.md) | Manifesto técnico do projeto: identidade, stack, estrutura, comandos, variáveis de ambiente, fontes de verdade e deploy |
 | [docs/references/](docs/references/) | Material de referência visual fora do build — vídeo original (`.mp4`) e loop otimizado (`.gif`) da abertura inspirada no Super Mario World (SNES) |
 
 ---
