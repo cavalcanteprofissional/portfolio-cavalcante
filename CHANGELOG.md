@@ -1,5 +1,54 @@
 # Changelog
 
+## [1.26.4] - 2026-12-11
+
+### ⚡ Performance — abertura mais rápida e reveal em íris suave
+
+- 🚀 **BootScreen mais rápido** — `FADE_IN_MS` 600→**300ms**, `MIN_BOOT_MS` 1000→**600ms** e
+  `REVEAL_MS` 1100→**650ms** (load → fim do reveal ≈1,2s)
+- ✨ **Entrada com movimento** — assinatura + nome entram com `opacity` + `scale` (0.94→1) + leve
+  `blur`, em vez de só fade; quando `ready` demora, a assinatura faz uma micro-respiração em vez de
+  ficar estática
+- 🔵 **Reveal sem travar** — o íris deixou de animar `mask-image` (re-rasterização de tela inteira a
+  cada frame); agora é um `radial-gradient` no `background` do overlay (sem `background-color` por
+  baixo, que antes "fechava" o buraco) e com camada promovida via `willChange`
+- 🎬 **Transição contínua** — no reveal a assinatura escala para 1.05 e dissolve em ~250ms junto
+  com o círculo, eliminando o corte entre a entrada e a abertura
+- 🟣 **PoolEffect** — `blur` do glow intenso reduzido (40→32px) e camadas promovidas, aliviando a
+  composição durante o reveal
+- 📦 **Chunks pré-carregados** — `ProfileLight` e `ChatBot` são importados em `requestIdleCallback`
+  durante o boot, evitando fetch/parse no exato fim do reveal
+- ✅ **Validação** — `lint` (1 warning pré-existente em `Admin.tsx`), `typecheck`, `build` e
+  **66/66 testes** Playwright (chromium + mobile) verdes
+
+## [1.26.3] - 2026-12-10
+
+### ⚡ Performance — boot rápido, Hero 3D otimizado e limpeza de assets
+
+Corrige a regressão de lentidão introduzida na abertura simplificada (1.26.2), que era mais
+lenta que o boot antigo.
+
+- 🚀 **BootScreen** — mínimo de **3s → 1s** e teto **7s → 4s**; voltou a **pular** com clique/tecla/tap;
+  o reveal em íris não re-renderiza mais o React a cada frame (máscara via `style` + `rAF`)
+- ⏳ **Pronto sem esperar `window load`** — `App` libera o boot após o primeiro paint, em vez de
+  aguardar **todos** os recursos (o SVG de 36MB travava o boot); fallback de 2s
+- 🖼️ **Mapa 36MB → ~132KB** — `fortaleza-blueprint.svg` substituído por
+  `fortaleza-blueprint.webp` (1600×900, `sharp`); removido `thumbnail.png` (2.9MB, sem uso no site)
+- 🧠 **Hero 3D (ProfileLight)** — uma única instância montada (viewport visível), inicialização
+  **após o boot + `requestIdleCallback`**, profundidade calculada **1×** (`skipDepth`; recalcula só
+  no resize via `resetHistory`), loop limitado a **~30fps** e **pausado fora da viewport**;
+  download do motor 3D adiado até o fim do boot
+- 🟣 **PoolEffect** — movimento por `translate3d` (sem layout por frame), `rAF` pausado quando o
+  brilho alcança o ponteiro e `blur` reduzido (60→40px / 25→20px)
+- 📦 **Bundle** — `typegpu` isolado em `vendor-typegpu` e fora do chunk principal (removido do
+  barril `components`); `ChatBot` + `react-markdown` em chunk lazy; `manualChunks` por função
+  separando `react-dom`, `motion`, `lucide`, `i18n`, `markdown`, `icons`. **Entry `main`: ~565KB → ~55KB**
+- 🧹 **Limpeza** — removidos `lib/motion/variants.ts` e exports mortos (`fadeUp`, `fadeIn`,
+  `slideFrom`, `focusReveal`, `staggerContainer`, `staggerChild`, `scaleIn`, `BOOT_TIMELINE`,
+  `VIEWPORT`), props `variants={scaleIn()}` inertes em `Experience`/`TechStack`, campos não usados
+  de `Reveal`/`Stagger` e criação `eager` de `AudioContext` no `index.html`
+- ✅ **Validação** — `lint`, `typecheck`, `build` e **66/66 testes** Playwright (chromium + mobile) verdes
+
 ## [1.26.2] - 2026-12-10
 
 ### 🎬 Abertura simplificada (assinatura + íris)

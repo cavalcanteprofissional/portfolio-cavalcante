@@ -2,7 +2,7 @@ import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { useRef, useState, useEffect, useCallback } from 'react';
 import experiencesData from '../data/experiences.json';
-import { SectionHeader, Stagger, StaggerItem, scaleIn, STAGGER } from '../lib/motion';
+import { SectionHeader, Stagger, StaggerItem, STAGGER } from '../lib/motion';
 
 export function Experience() {
   const { t } = useTranslation();
@@ -77,7 +77,6 @@ export function Experience() {
             {sortedExperiences.map((exp) => (
               <StaggerItem
                 key={exp.id}
-                variants={scaleIn()}
                 className="flex-shrink-0 w-[85vw] sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"
               >
                 <motion.div

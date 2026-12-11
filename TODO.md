@@ -22,6 +22,55 @@
 > hold de verificação (~US$1). Projeto pausado até o cartão ter saldo. Usuário retorna com o plano
 > ao fundar o cartão. Onda 1.27 continua da Fase 0 quando desbloqueada.
 
+## ⚡ Onda 1.26.4 — Boot: rapidez e suavidade do reveal (2026-12-11)
+
+> Sintomas: entrada da assinatura demorava e o reveal em íris travava/não emendava com a entrada.
+> Causa: `mask-image` full-screen recalculado por frame + concorrência com chunks montando no fim.
+
+- [x] BootScreen: `FADE_IN_MS` 300, `MIN_BOOT_MS` 600, `REVEAL_MS` 650 (≈1,2s total)
+- [x] Entrada com `opacity` + `scale` + `blur` e micro-respiração quando `ready` demora
+- [x] Reveal em `background: radial-gradient` (sem `background-color` por baixo) em vez de `mask-image` por frame
+- [x] Assinatura dissolve/escala junto com o íris (transição contínua)
+- [x] PoolEffect: `blur` intenso 40→32px + camadas promovidas
+- [x] Pré-carregar `ProfileLight`/`ChatBot` em `requestIdleCallback` durante o boot
+- [x] Validação: `lint`, `typecheck`, `build` e 66/66 testes Playwright verdes
+- [ ] Validar visualmente o reveal em mobile/tablet/desktop
+- [x] Commit autorizado (bump de versão `package.json`/lock permanece pendente)
+
+## 🔎 Onda SEO — indexação, metadados e dados estruturados (planejada 2026-12-11)
+
+> Decisões do usuário: (1) adicionar `?lang=en/es` + `hreflang` em vez de manter URL única;
+> (2) enriquecer `Person` + adicionar nó `ProfilePage`; (3) carimbar `lastmod` do sitemap no build.
+> Nada implementado ainda.
+
+- [ ] `robots.txt`: bloquear `/portfolio-cavalcante/admin`, `admin.html` e `404.html`; remover UAs `facebookexternalhit`/`Facebot` redundantes
+- [ ] `sitemap.xml`: `lastmod` atual + namespace `image` com o OG card
+- [ ] `index.html`: `meta robots` (`index, follow, max-image-preview:large`), `og:image:type`, `og:locale:alternate` (en_US/es_ES)
+- [ ] `?lang=en|es`: ler da URL na inicialização, refletir no `hreflang`/canonical e sincronizar com `localStorage`
+- [ ] JSON-LD: `ProfilePage`/`WebPage` + `Person.knowsAbout`, `alumniOf`, `sameAs` (Lattes)
+- [ ] `<noscript>` com resumo e links + esconder `#boot-splash` sem JS
+- [ ] `site.webmanifest`: `id` e `categories`
+- [ ] `vite.config.ts`: carimbar `lastmod` do sitemap no `closeBundle`
+- [ ] E2E: asserts de `meta robots`, `noscript` e `Disallow` do admin
+- [ ] Validar no Schema Markup Validator e reenviar sitemap no Search Console
+
+## ⚡ Onda 1.26.3 — Performance: boot, Hero 3D e limpeza (2026-12-10)
+
+> Causa da lentidão: a abertura da 1.26.2 passou a esperar `window load` (que travava no SVG de
+> 36MB) com mínimo de 3s/sem pular, e o Hero (SVG 36MB + 2× ProfileLight WebGPU) iniciava durante
+> o boot. Correções abaixo.
+
+- [x] BootScreen: mínimo 3s→1s, teto 7s→4s, voltar a pular com clique/tecla/tap e reveal da íris sem `setState` por frame
+- [x] `App`: liberar boot após o primeiro paint (não esperar `window load`/imagens pesadas); fallback 2s
+- [x] Substituir `fortaleza-blueprint.svg` (36MB) por `fortaleza-blueprint.webp` (~132KB) e remover `thumbnail.png` (2.9MB)
+- [x] Hero 3D: montar só a instância visível; iniciar após boot + `requestIdleCallback`; `skipDepth` (profundidade 1×, recalc no resize); ~30fps; pausar fora da viewport; adiar download do motor
+- [x] PoolEffect: `translate3d`, pausar `rAF` ocioso, reduzir blur
+- [x] Bundle: remover `ProfileLight` do barril (typegpu fora do `main`), isolá-lo em `vendor-typegpu`, `ChatBot`/`react-markdown` lazy e `manualChunks` por função (entry `main` ~565KB→~55KB)
+- [x] Limpeza: remover `lib/motion/variants.ts` + exports/tokens mortos, props `variants` inertes e `AudioContext` eager no `index.html`
+- [x] Validação: `lint`, `typecheck`, `build` e 66/66 testes Playwright verdes
+- [ ] Validar visualmente em mobile/tablet/desktop o mapa leve e o relighting WebGPU (1 instância, ~30fps)
+- [x] Commit autorizado (bump de versão `package.json`/lock permanece pendente)
+
 ## 🎬 Onda 1.26.2 — Abertura simplificada (assinatura + íris) (2026-12-10)
 
 - [x] BootScreen simplificado: removido boot BIOS/typewriter; assinatura (logo navbar) + "Lucas Cavalcante" (fonte mono, mesma largura) centralizados em todas as viewports

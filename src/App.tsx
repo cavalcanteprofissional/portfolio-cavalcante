@@ -4,7 +4,7 @@ import { useThemeStore } from './stores/themeStore';
 import { useBootStore } from './stores/bootStore';
 import { useTranslation } from 'react-i18next';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { Nav, Hero, Stats, Footer, ScrollToTop, BootScreen, PoolEffect, CookieConsent, ChatBot } from './components';
+import { Nav, Hero, Stats, Footer, ScrollToTop, BootScreen, PoolEffect, CookieConsent } from './components';
 import { useConsentStore } from './stores/consentStore';
 import { enableUmami } from './lib/analytics';
 import './i18n';
@@ -18,6 +18,7 @@ const Certifications = lazy(() => import('./components/Certifications').then(m =
 const Languages = lazy(() => import('./components/Languages').then(m => ({ default: m.Languages })));
 const FAQ = lazy(() => import('./components/FAQ').then(m => ({ default: m.FAQ })));
 const Contact = lazy(() => import('./components/Contact').then(m => ({ default: m.Contact })));
+const ChatBot = lazy(() => import('./components/ChatBot').then(m => ({ default: m.ChatBot })));
 
 const SectionFallback = () => (
   <div className="flex items-center justify-center py-20">
@@ -46,20 +47,14 @@ function App() {
       if (!cancelled) setResourcesReady(true);
     };
 
-    const load = new Promise<void>((resolve) => {
-      if (document.readyState === 'complete') resolve();
-      else window.addEventListener('load', () => resolve(), { once: true });
-    });
-
-    const fallback = setTimeout(finish, 8000);
-
-    load.then(() => {
-      clearTimeout(fallback);
-      finish();
-    });
+    // Não esperar por todos os recursos (ex.: imagens pesadas do hero).
+    // Libera o boot após o primeiro paint da aplicação.
+    const raf = requestAnimationFrame(() => requestAnimationFrame(finish));
+    const fallback = setTimeout(finish, 2000);
 
     return () => {
       cancelled = true;
+      cancelAnimationFrame(raf);
       clearTimeout(fallback);
     };
   }, [booted]);
@@ -69,6 +64,29 @@ function App() {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     setBooted(true);
   }, [setBooted]);
+
+  // Pré-carrega, em tempo ocioso, os chunks que só montam ao fim do boot
+  // (Hero 3D e chat) — evita fetch + parse exatamente no reveal.
+  useEffect(() => {
+    if (booted) return;
+    let cancelled = false;
+    const warm = () => {
+      if (cancelled) return;
+      void import('./components/ProfileLight');
+      void import('./components/ChatBot');
+    };
+    let idle: number;
+    if (typeof window.requestIdleCallback === 'function') {
+      idle = window.requestIdleCallback(warm, { timeout: 1200 });
+    } else {
+      idle = window.setTimeout(warm, 300);
+    }
+    return () => {
+      cancelled = true;
+      if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idle);
+      else clearTimeout(idle);
+    };
+  }, [booted]);
 
   useEffect(() => {
     document.documentElement.classList.remove('light', 'dark');
@@ -120,7 +138,11 @@ function App() {
           <Footer />
           <ScrollToTop />
           <CookieConsent visible={showConsent} />
-          {booted && <ChatBot />}
+          {booted && (
+            <Suspense fallback={null}>
+              <ChatBot />
+            </Suspense>
+          )}
         </div>
       </MotionConfig>
     </ErrorBoundary>

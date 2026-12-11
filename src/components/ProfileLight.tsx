@@ -4,6 +4,7 @@ import { tgpu } from 'typegpu';
 import type { TgpuRoot } from 'typegpu';
 import { d } from 'typegpu';
 import { useConsentStore } from '../stores/consentStore';
+import { useBootStore } from '../stores/bootStore';
 import { DepthRelightingRenderer, defaultRelightingSettings } from '../lib/typegpu/renderer';
 import { DepthInferencePlan } from '../lib/typegpu/inference/depthart';
 import { parseDepthBundle } from '../lib/typegpu/inference/bundle';
@@ -67,6 +68,7 @@ export function ProfileLight({
   const hoveringRef = useRef(false);
   const mousePosRef = useRef({ x: 0.5, y: 0.5 });
   const consent = useConsentStore((s) => s.consent);
+  const booted = useBootStore((s) => s.booted);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -162,25 +164,35 @@ export function ProfileLight({
   }, [src, hasWebGPU]);
 
   useEffect(() => {
-    if (hasWebGPU && consent === true) {
-      const timer = setTimeout(initPipeline, 0);
-      return () => {
-        clearTimeout(timer);
-        cancelAnimationFrame(rafRef.current);
-        planRef.current?.destroy();
-        rendererRef.current?.destroy();
-        rootRef.current?.destroy();
-        photoBitmapRef.current?.close();
-      };
-    }
-    return () => {
+    const cleanup = () => {
       cancelAnimationFrame(rafRef.current);
       planRef.current?.destroy();
       rendererRef.current?.destroy();
       rootRef.current?.destroy();
       photoBitmapRef.current?.close();
     };
-  }, [initPipeline, hasWebGPU, consent]);
+
+    if (!hasWebGPU || consent !== true || !booted) {
+      return cleanup;
+    }
+
+    // Inicia apenas após o primeiro frame pós-boot e quando a thread estiver ociosa.
+    let idleHandle: number;
+    const start = () => {
+      void initPipeline();
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      idleHandle = window.requestIdleCallback(start, { timeout: 1500 });
+    } else {
+      idleHandle = window.setTimeout(start, 300);
+    }
+
+    return () => {
+      if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idleHandle);
+      else clearTimeout(idleHandle);
+      cleanup();
+    };
+  }, [initPipeline, hasWebGPU, consent, booted]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -197,10 +209,73 @@ export function ProfileLight({
   useEffect(() => {
     if (!rendererRef.current || !photoBitmapRef.current || loading || error) return;
 
-    let visible = true;
+    // ~30fps: suficiente para o relighting e muito mais leve que 60fps.
+    const FRAME_INTERVAL = 1000 / 30;
+    let visible = false;
+    let lastRender = 0;
+
+    const renderFrame = (now: number) => {
+      rafRef.current = 0;
+      if (!visible) return;
+      if (now - lastRender < FRAME_INTERVAL) {
+        rafRef.current = requestAnimationFrame(renderFrame);
+        return;
+      }
+      lastRender = now;
+
+      const renderer = rendererRef.current;
+      const photo = photoBitmapRef.current;
+      if (!renderer || !photo) return;
+
+      if (startTimeRef.current === 0) startTimeRef.current = now;
+
+      if (hoveringRef.current) {
+        const mp = mousePosRef.current;
+        lightRef.current.updateFromMouse(mp.x, mp.y);
+      } else {
+        lightRef.current.orbitTick();
+      }
+      lightRef.current.tick();
+
+      const color = neonColor(now - startTimeRef.current);
+
+      renderer.update({
+        lightPosition: lightRef.current.lightPosition,
+        lightZ: lightRef.current.lightZ,
+        lightColor: color,
+      });
+
+      const source = new VideoFrame(photo, { timestamp: now * 1000 });
+      try {
+        // A foto é estática: a profundidade só é recalculada no 1º frame e
+        // após resetHistory() (resize). Frames seguintes só fazem o relighting.
+        renderer.render(
+          { source, uvTransform: d.mat2x2f.identity(), swapAxes: false },
+          { skipDepth: true },
+        );
+      } finally {
+        source.close();
+      }
+
+      rafRef.current = requestAnimationFrame(renderFrame);
+    };
+
+    const kick = () => {
+      if (rafRef.current || !visible) return;
+      if (startTimeRef.current === 0) startTimeRef.current = performance.now();
+      lastRender = 0;
+      rafRef.current = requestAnimationFrame(renderFrame);
+    };
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
+        if (visible) {
+          kick();
+        } else if (rafRef.current) {
+          cancelAnimationFrame(rafRef.current);
+          rafRef.current = 0;
+        }
       },
       { threshold: 0.1 },
     );
@@ -209,50 +284,9 @@ export function ProfileLight({
       observer.observe(containerRef.current);
     }
 
-    const loop = () => {
-      if (startTimeRef.current === 0) startTimeRef.current = performance.now();
-      if (!visible || !rendererRef.current || !photoBitmapRef.current) {
-        rafRef.current = requestAnimationFrame(loop);
-        return;
-      }
-
-      const hovering = hoveringRef.current;
-
-      if (hovering) {
-        const mp = mousePosRef.current;
-        lightRef.current.updateFromMouse(mp.x, mp.y);
-      } else {
-        lightRef.current.orbitTick();
-      }
-      lightRef.current.tick();
-
-      const color = neonColor(performance.now() - startTimeRef.current);
-
-      rendererRef.current.update({
-        lightPosition: lightRef.current.lightPosition,
-        lightZ: lightRef.current.lightZ,
-        lightColor: color,
-      });
-
-      const source = new VideoFrame(photoBitmapRef.current, {
-        timestamp: performance.now() * 1000,
-      });
-      try {
-        rendererRef.current.render(
-          { source, uvTransform: d.mat2x2f.identity(), swapAxes: false },
-          { skipDepth: false },
-        );
-      } finally {
-        source.close();
-      }
-
-      rafRef.current = requestAnimationFrame(loop);
-    };
-
-    rafRef.current = requestAnimationFrame(loop);
-
     return () => {
-      cancelAnimationFrame(rafRef.current);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
       observer.disconnect();
     };
   }, [loading, error]);

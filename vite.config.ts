@@ -34,11 +34,15 @@ export default defineConfig({
         admin: resolve('admin.html'),
       },
       output: {
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom'],
-          'vendor-motion': ['motion'],
-          'vendor-lucide': ['lucide-react'],
-          'vendor-i18n': ['i18next', 'react-i18next'],
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return;
+          if (id.includes('typegpu')) return 'vendor-typegpu';
+          if (id.includes('i18next')) return 'vendor-i18n';
+          if (id.includes('react-markdown') || id.includes('remark') || id.includes('micromark') || id.includes('mdast') || id.includes('hast')) return 'vendor-markdown';
+          if (id.includes('react-icons')) return 'vendor-icons';
+          if (id.includes('react-dom') || id.includes('scheduler') || id.includes('/react/')) return 'vendor-react';
+          if (id.includes('motion')) return 'vendor-motion';
+          if (id.includes('lucide-react')) return 'vendor-lucide';
         },
       },
     },

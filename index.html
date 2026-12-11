@@ -122,20 +122,6 @@
     </div>
     <script>
       setTimeout(() => document.getElementById('boot-splash')?.remove(), 5000);
-      try {
-        window.__bootAudioCtx = new AudioContext();
-        window.__bootAudioCtx.resume();
-        function wakeBootAudio() {
-          if (window.__bootAudioCtx && window.__bootAudioCtx.state === 'suspended')
-            window.__bootAudioCtx.resume();
-          document.removeEventListener('mousemove', wakeBootAudio);
-          document.removeEventListener('touchstart', wakeBootAudio);
-          document.removeEventListener('scroll', wakeBootAudio);
-        }
-        document.addEventListener('mousemove', wakeBootAudio, { once: true });
-        document.addEventListener('touchstart', wakeBootAudio, { once: true });
-        document.addEventListener('scroll', wakeBootAudio, { once: true, passive: true });
-      } catch (e) {}
     </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>

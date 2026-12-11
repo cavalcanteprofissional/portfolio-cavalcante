@@ -1,5 +1,4 @@
 import { forwardRef } from 'react';
-import type { Variants } from 'motion/react';
 
 interface StaggerProps {
   children: React.ReactNode;
@@ -12,7 +11,6 @@ interface StaggerProps {
 interface StaggerItemProps {
   children: React.ReactNode;
   className?: string;
-  variants?: Variants;
 }
 
 export const Stagger = forwardRef<HTMLDivElement, StaggerProps>(

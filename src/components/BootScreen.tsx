@@ -8,16 +8,19 @@ interface BootScreenProps {
   ready: boolean;
 }
 
-const MIN_BOOT_MS = 3000;
-const MAX_BOOT_MS = 7000;
-const FADE_IN_MS = 900;
-const REVEAL_MS = 1400;
+const MIN_BOOT_MS = 600;
+const MAX_BOOT_MS = 4000;
+const FADE_IN_MS = 300;
+const REVEAL_MS = 650;
 const SIGNATURE_SRC = '/portfolio-cavalcante/images/navbar/logo-navbar-darkmode.png';
+
+const irisGradient = (radius: number) =>
+  `radial-gradient(circle at 50% 50%, transparent 0px, transparent ${radius}px, ${BG_DARK_HSL} ${radius + 2}px)`;
 
 export function BootScreen({ onComplete, ready }: BootScreenProps) {
   const reduceMotion = useReducedMotion();
   const [phase, setPhase] = useState<'in' | 'hold' | 'reveal'>('in');
-  const [radius, setRadius] = useState(0);
+  const overlayRef = useRef<HTMLDivElement>(null);
   const onCompleteRef = useRef(onComplete);
   const readyRef = useRef(ready);
   const chimeRef = useRef(false);
@@ -56,6 +59,18 @@ export function BootScreen({ onComplete, ready }: BootScreenProps) {
   }, [reduceMotion]);
 
   useEffect(() => {
+    const skip = () => setPhase((p) => (p === 'reveal' ? p : 'reveal'));
+    window.addEventListener('pointerdown', skip);
+    window.addEventListener('keydown', skip);
+    window.addEventListener('touchstart', skip, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', skip);
+      window.removeEventListener('keydown', skip);
+      window.removeEventListener('touchstart', skip);
+    };
+  }, []);
+
+  useEffect(() => {
     if (phase !== 'hold') return;
 
     const tryReveal = () => {
@@ -88,12 +103,14 @@ export function BootScreen({ onComplete, ready }: BootScreenProps) {
 
     const maxR = Math.hypot(window.innerWidth, window.innerHeight) / 2 + 40;
     const from = performance.now();
+    const el = overlayRef.current;
     let raf = 0;
 
     const tick = (now: number) => {
       const p = Math.min(1, (now - from) / REVEAL_MS);
       const eased = 1 - Math.pow(1 - p, 3);
-      setRadius(eased * maxR);
+      const radius = eased * maxR;
+      if (el) el.style.backgroundImage = irisGradient(radius);
       if (p < 1) {
         raf = window.requestAnimationFrame(tick);
       } else if (!doneRef.current) {
@@ -106,33 +123,33 @@ export function BootScreen({ onComplete, ready }: BootScreenProps) {
     return () => window.cancelAnimationFrame(raf);
   }, [phase, reduceMotion]);
 
-  const mask =
-    phase === 'reveal'
-      ? `radial-gradient(circle at 50% 50%, transparent 0px, transparent ${radius}px, ${BG_DARK_HSL} ${radius + 2}px)`
-      : undefined;
-
   return (
     <div className="fixed inset-0 z-[60]" aria-label="Carregando" role="status">
       <div
+        ref={overlayRef}
         className="absolute inset-0"
-        style={{
-          backgroundColor: BG_DARK_HSL,
-          ...(mask ? { WebkitMaskImage: mask, maskImage: mask } : {}),
-        }}
+        style={{ backgroundImage: irisGradient(0), willChange: 'background-image' }}
       />
 
-      <motion.div
-        className="absolute inset-0 flex items-center justify-center px-6 text-center pointer-events-none"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: phase === 'reveal' ? 0 : 1 }}
-        transition={{
-          opacity: {
-            duration: phase === 'reveal' ? 0.35 : reduceMotion ? 0.01 : FADE_IN_MS / 1000,
-            ease: 'easeOut',
-          },
-        }}
-      >
-        <div className="w-[26vw] max-w-[150px] min-w-[88px]">
+      <div className="absolute inset-0 flex items-center justify-center px-6 text-center pointer-events-none">
+        <motion.div
+          className="w-[26vw] max-w-[150px] min-w-[88px]"
+          initial={{ opacity: 0, scale: 0.94, filter: 'blur(6px)' }}
+          animate={
+            phase === 'reveal'
+              ? { opacity: 0, scale: 1.05, filter: 'blur(2px)' }
+              : phase === 'hold' && !ready
+                ? { opacity: 1, scale: [1, 1.02, 1], filter: 'blur(0px)' }
+                : { opacity: 1, scale: 1, filter: 'blur(0px)' }
+          }
+          transition={
+            phase === 'reveal'
+              ? { duration: reduceMotion ? 0.01 : 0.25, ease: 'easeOut' }
+              : phase === 'hold' && !ready
+                ? { duration: reduceMotion ? 0.01 : 1.2, ease: 'easeInOut', repeat: Infinity }
+                : { duration: reduceMotion ? 0.01 : 0.32, ease: 'easeOut' }
+          }
+        >
           <img
             src={SIGNATURE_SRC}
             alt="Lucas Cavalcante"
@@ -147,8 +164,8 @@ export function BootScreen({ onComplete, ready }: BootScreenProps) {
           >
             Lucas Cavalcante
           </p>
-        </div>
-      </motion.div>
+        </motion.div>
+      </div>
     </div>
   );
 }

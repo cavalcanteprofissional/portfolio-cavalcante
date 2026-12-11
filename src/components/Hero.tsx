@@ -1,10 +1,24 @@
-import { useState, lazy, Suspense, type ComponentProps } from 'react';
+import { useState, useEffect, lazy, Suspense, type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linkedin, Github, FileText, ChevronDown, MessageCircle } from 'lucide-react';
 import { useThemeStore } from '../stores/themeStore';
+import { useBootStore } from '../stores/bootStore';
 import { QuoteModal } from './QuoteModal';
 
 const ProfileLight = lazy(() => import('./ProfileLight').then((m) => ({ default: m.ProfileLight })));
+
+function useIsDesktop() {
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const onChange = () => setIsDesktop(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  return isDesktop;
+}
 
 function SafeProfileLight(props: ComponentProps<typeof ProfileLight>) {
   const { width = 352, height = 384, className = '' } = props;
@@ -28,9 +42,39 @@ function SafeProfileLight(props: ComponentProps<typeof ProfileLight>) {
   );
 }
 
+interface PhotoProps {
+  active: boolean;
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  className?: string;
+}
+
+function Photo({ active, src, alt, width, height, className = '' }: PhotoProps) {
+  const booted = useBootStore((s) => s.booted);
+  // Só carrega o motor 3D (typegpu + modelo) depois do boot, e apenas na instância visível.
+  if (active && booted) {
+    return (
+      <SafeProfileLight src={src} alt={alt} width={width} height={height} className={className} />
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      loading="lazy"
+      className={`glow-hover w-full h-full object-cover rounded-2xl ${className}`}
+    />
+  );
+}
+
 export function Hero() {
   const { t } = useTranslation();
   const { theme } = useThemeStore();
+  const isDesktop = useIsDesktop();
   const [bioOpen, setBioOpen] = useState(false);
   const [quoteOpen, setQuoteOpen] = useState(false);
 
@@ -96,9 +140,11 @@ export function Hero() {
     >
       <div className="absolute inset-0 bg-gradient-blue-light dark:bg-gradient-blue-dark opacity-50" />
       <img
-        src="/portfolio-cavalcante/images/map/fortaleza-blueprint.svg"
+        src="/portfolio-cavalcante/images/map/fortaleza-blueprint.webp"
         alt=""
         aria-hidden="true"
+        loading="lazy"
+        decoding="async"
         className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none opacity-10 dark:opacity-5"
       />
       <div className="absolute top-40 right-0 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px]" />
@@ -126,7 +172,8 @@ export function Hero() {
                   aria-label="GitHub"
                   className="glow-hover group relative block w-full h-full rounded-2xl"
                 >
-<SafeProfileLight
+                  <Photo
+                    active={!isDesktop}
                     src="/portfolio-cavalcante/images/profile/foto-perfil.webp"
                     alt="Lucas Cavalcante"
                     width={192}
@@ -209,7 +256,8 @@ export function Hero() {
                 aria-label="GitHub"
                 className="block w-full h-full rounded-2xl"
               >
-<SafeProfileLight
+                <Photo
+                  active={isDesktop}
                   src="/portfolio-cavalcante/images/profile/foto-perfil.webp"
                   alt="Lucas Cavalcante"
                   width={352}

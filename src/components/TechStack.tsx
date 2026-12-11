@@ -2,7 +2,7 @@ import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { useThemeStore } from '../stores/themeStore';
-import { SectionHeader, Stagger, StaggerItem, scaleIn } from '../lib/motion';
+import { SectionHeader, Stagger, StaggerItem } from '../lib/motion';
 import {
   FaPython,
   FaJs,
@@ -141,7 +141,7 @@ export function TechStack() {
                 className="grid grid-cols-[repeat(2,auto)] md:grid-cols-[repeat(3,auto)] md:grid-rows-[repeat(2,4rem)] justify-center gap-3 sm:gap-4 md:gap-2 lg:gap-4"
               >
                 {group.items.map((tech) => (
-                  <StaggerItem key={tech.name} variants={scaleIn()}>
+                  <StaggerItem key={tech.name}>
                     <motion.div whileHover={{ scale: 1.1, y: -4 }} className="relative group">
                       <motion.div
                         onClick={() => setActiveTech(activeTech === tech.name ? null : tech.name)}
