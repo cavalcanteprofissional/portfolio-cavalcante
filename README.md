@@ -1,6 +1,6 @@
 <div align="center">
 
-![Thumbnail](public/images/thumbnail.png)
+![Thumbnail](public/images/og/card.png)
 
 # Portfolio Cavalcante
 
@@ -278,7 +278,7 @@ portfolio/
 │   ├── data/           # projects.json (curadoria: featured/order/status), services.ts
 │   └── index.css       # Tailwind + efeitos CRT/glow/neon
 ├── public/
-│   ├── images/         # thumbnail, og, companies
+│   ├── images/         # og, companies, profile, map, navbar
 │   ├── icons/          # logo-512.png + derivados
 │   ├── cv/             # PDFs versionados
 │   ├── documents/      # certifications/ (PDFs dos certificados)
