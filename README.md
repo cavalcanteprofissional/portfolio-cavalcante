@@ -43,11 +43,11 @@ A abertura do portfólio é uma homenagem ao intro do **Super Mario World** (Sup
 
 | Feature | Descrição |
 |---------|-----------|
-| **Abertura assinatura + íris** | Entrada limpa com a assinatura da marca + nome centralizados, chime suave e saída por **íris radial** abrindo o portfólio (mín. 3s, respeita `prefers-reduced-motion`) |
+| **Abertura assinatura + íris** | Entrada limpa com a assinatura da marca + nome centralizados, chime de moeda e saída por **íris radial** abrindo o portfólio (≈1,2s, respeita `prefers-reduced-motion`) |
 | **ProfileLight 3D** | Foto de perfil com iluminação relight em tempo real via WebGPU — luz neon azul/ciano/roxo que segue o mouse ou orbita automaticamente |
 | **CookieConsent** | Modal estilo BIOS com duas etapas (consent + política de privacidade), typing animation e click-outside para fechar |
 | **Certificações** | 10 certificados com **instituição**, **carga horária** e link para o PDF (ex.: IA pela UFC, Banco de Dados, Engenharia de Software) |
-| **Dark/Light mode** | Detecção automática do sistema + toggle manual |
+| **Dark/Light mode** | Toggle manual com preferência persistida (padrão dark) |
 | **3 idiomas** | Português, English, Español (i18next) |
 | **Nav com scroll ativo** | Destaca a seção atual durante a navegação |
 | **Projetos curados** | 20 projetos com **destaques** (`featured` + `order`), demo, código e status (🟢 concluído / 🟡 em andamento) |
@@ -59,7 +59,6 @@ A abertura do portfólio é uma homenagem ao intro do **Super Mario World** (Sup
 | **FAQ estruturada** | Dados JSON-LD para rich results no Google |
 | **Acessibilidade** | Skip-to-content, reduced-motion, aria-labels |
 | **Performance** | Lazy loading, code splitting, WebP otimizado e animações de entrada removidas para evitar travamentos |
-| **QR Code** | Acesso mobile rápido |
 
 ## Stack
 
@@ -95,7 +94,7 @@ npm run preview    # preview do build
 ### Qualidade
 
 ```bash
-npm run typecheck  # checagem de tipos (tsc --noEmit)
+npm run typecheck  # checagem de tipos (tsc -b)
 npm run lint       # lint (ESLint flat config)
 npm run test       # testes E2E (Playwright)
 ```
@@ -284,17 +283,20 @@ portfolio/
 │   ├── i18n/           # traduções pt/en/es (i18next)
 │   ├── stores/         # Zustand (boot, theme, consent)
 │   ├── lib/typegpu/    # WebGPU renderer, shaders WGSL, ML inference, light control
-│   ├── lib/            # api.ts (worker), pricing.ts, supabase.ts
+│   ├── lib/            # api.ts, supabase.ts, analytics.ts, pricing.ts, constants.ts, motion/
 │   ├── pages/          # Admin.tsx (página própria — admin.html + /admin)
 │   ├── admin/          # main.tsx do admin (MPA separado do bundle do site)
 │   ├── data/           # projects.json (curadoria: featured/order/status), services.ts
 │   └── index.css       # Tailwind + efeitos CRT/glow/neon
 ├── public/
-│   ├── images/         # og, companies, profile, map, navbar
+│   ├── companies/      # logos das empresas (SVG)
+│   ├── images/         # og, profile, map, navbar, chat
 │   ├── icons/          # logo-512.png + derivados
 │   ├── cv/             # PDFs versionados
 │   ├── documents/      # certifications/ (PDFs dos certificados)
 │   └── robots.txt · sitemap.xml · site.webmanifest
+├── docs/
+│   └── references/     # material de referência fora do build (abertura: MP4 + GIF)
 ├── branding/           # fonte .ai da marca (só *.ai versionado)
 ├── scripts/            # generate-icons.mjs · ingest.mjs · sync-worker-env.mjs
 ├── resume/             # pipeline de currículos (Python + mBART)
